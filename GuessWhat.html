@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數學名詞大挑戰 - 課堂版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 配色方案 */
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-secondary: #636e72;
+            --color-correct: #00b894;
+            --color-pass: #fab1a0;
+            --color-pass-text: #d35400;
+            --color-primary: #6c5ce7;
+            --color-danger: #ff7675;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', "Microsoft JhengHei", sans-serif;
+            background: var(--bg-gradient);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* 防止捲動 */
+        }
+
+        /* 頂部重置按鈕 */
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            margin: 0 0 20px 0;
+            color: var(--color-primary);
+            font-size: 1.8rem;
+        }
+
+        /* 儀表板 (分數與時間) */
+        .dashboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        #timerDisplay.warning {
+            color: var(--color-danger);
+            animation: pulse 1s infinite;
+        }
+
+        /* 題目卡片 */
+        .card-area {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 3px dashed #dfe6e9;
+            border-radius: 16px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .card-text {
+            font-size: 3.5rem; /* 字體加大 */
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            padding: 10px;
+        }
+
+        .placeholder-text {
+            color: #b2bec3;
+            font-size: 1.5rem;
+            font-weight: normal;
+        }
+
+        /* 控制按鈕群 */
+        .controls-area {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            min-height: 70px; /* 預留空間防止跳動 */
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            outline: none;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        /* 主要開始按鈕 */
+        .btn-main {
+            background: var(--color-primary);
+            color: white;
+            font-size: 1.4rem;
+            padding: 18px 40px;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+            width: 100%;
+        }
+
+        .btn-main:hover {
+            background: #5649c0;
+        }
+
+        /* 遊戲中按鈕 */
+        .btn-game {
+            flex: 1;
+            padding: 20px;
+            font-size: 1.3rem;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-pass {
+            background: var(--color-pass);
+            color: var(--color-pass-text);
+        }
+        
+        .btn-correct {
+            background: var(--color-correct);
+            color: white;
+            box-shadow: 0 8px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .hint-text {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: #a4b0be;
+        }
+
+        /* 動畫 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .pop-anim {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 右上角重置按鈕 -->
+    <div class="top-bar">
+        <button class="btn-reset" onclick="resetGame()">↺ 重置/回首頁</button>
+    </div>
+
+    <div class="game-container">
+        <h1>📐 數學名詞猜猜看</h1>
+
+        <!-- 儀表板 -->
+        <div class="dashboard">
+            <div class="stat-box">
+                <span class="stat-label">剩餘時間</span>
+                <span id="timerDisplay" class="stat-value">60</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">目前得分</span>
+                <span id="scoreDisplay" class="stat-value">0</span>
+            </div>
+        </div>
+
+        <!-- 卡片顯示區 -->
+        <div class="card-area" id="cardArea">
+            <div id="cardContent" class="placeholder-text">
+                兩位同學一組<br>準備好請按開始
+            </div>
+        </div>
+
+        <!-- 底部按鈕區 -->
+        <div class="controls-area">
+            <button id="btnStart" class="btn-main" onclick="startGame()">
+                🚀 開始遊戲 (Start)
+            </button>
+            
+            <div id="gameControls" class="controls-area hidden" style="width: 100%;">
+                <button class="btn-game btn-pass" onclick="nextCard(false)">
+                    😬 跳過 (Pass)
+                </button>
+                <button class="btn-game btn-correct" onclick="nextCard(true)">
+                    ✅ 答對 (+1)
+                </button>
+            </div>
+        </div>
+
+        <div class="hint-text">
+            規則：只能用一句話描述，不能說出題目中的字。
+        </div>
+    </div>
+
+    <script>
+        // --- 題庫 (50+ 個詞彙) ---
+        const initialTerms = [
+            "畢氏定理", "二次方程", "拋物線", "函數", "數軸", 
+            "斜率", "截距", "因式分解", "多項式", "不等式",
+            "圓周率 (π)", "半徑", "直徑", "切線", "弦",
+            "圓心角", "圓周角", "相似三角形", "全等三角形", "二次函數",
+            "正弦 (Sin)", "餘弦 (Cos)", "正切 (Tan)", "概率", "平均數",
+            "中位數", "眾數", "標準差", "一次函數", "正數",
+            "負數", "交集", "並集", "等差數列", "等比數列",
+            "公差", "公比", "通項", "指數", "對數 (Log)",
+            "無理數", "有理數", "實數", "一元一次方程式",
+            "微積分", "導數 (dy/dx)", "倒數", "極限 (Limit)", "相反數",
+            "向量", "象限", "絕對值", "係數", "常數", "三角形","正方形",
+	    "圓形","長方形","平行四邊形","梯形","菱形","五角形","六角形",
+ 	    "橢圓形", "角度","直角","銳角","鈍角","平角","周長","面積","體積",
+	    "直徑","半徑", "分數","小數","百分數","比例","合併同類項","方程式","不等式",
+	    "函數","常數","指數","對數","平方","立方","開方",
+	    "勾股定理","三角函數", "向量","矩陣","行列式","對頂角","平行線","平均數",
+	    "中位數","眾數","標準差","棒形圖", "座標","象限","斜率","截距","拋物線",
+	    "雙曲線","橢圓","漸近線","對稱軸","頂點","質數","合數","因數","倍數",
+	    "最大公因數","最小公倍數","餘數","整除","奇數","偶數"
+        ];
+
+        let currentScore = 0;
+        let timeLeft = 60;
+        let timerInterval = null;
+        let availableTerms = [];
+        let isGameRunning = false;
+
+        // DOM 元素
+        const cardContent = document.getElementById('cardContent');
+        const cardArea = document.getElementById('cardArea');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const btnStart = document.getElementById('btnStart');
+        const gameControls = document.getElementById('gameControls');
+
+        // 1. 開始遊戲
+        function startGame() {
+            isGameRunning = true;
+            currentScore = 0;
+            timeLeft = 60;
+            availableTerms = [...initialTerms]; // 複製題庫
+            
+            // UI 更新
+            scoreDisplay.innerText = "0";
+            timerDisplay.innerText = "60";
+            timerDisplay.classList.remove('warning');
+            cardArea.style.borderColor = "#6c5ce7"; // 變為主題色邊框
+            
+            // 切換按鈕
+            btnStart.classList.add('hidden');
+            gameControls.classList.remove('hidden');
+            gameControls.style.display = "flex"; // 確保 flex 佈局生效
+
+            drawRandomCard();
+
+            // 計時開始
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 2. 重置/回首頁 (中斷遊戲或準備給下一組)
+        function resetGame() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            
+            // 恢復初始狀態
+            currentScore = 0;
+            timeLeft = 60;
+            
+            scoreDisplay.innerText = "0";
+            timerDisplay.innerText = "60";
+            timerDisplay.classList.remove('warning');
+            
+            cardContent.innerHTML = "兩位同學一組<br>準備好請按開始";
+            cardContent.className = "placeholder-text";
+            cardArea.style.borderColor = "#dfe6e9";
+            
+            gameControls.classList.add('hidden');
+            btnStart.innerText = "🚀 開始遊戲 (Start)";
+            btnStart.classList.remove('hidden');
+        }
+
+        // 3. 計時器邏輯
+        function updateTimer() {
+            timeLeft--;
+            timerDisplay.innerText = timeLeft;
+
+            if (timeLeft <= 10) {
+                timerDisplay.classList.add('warning');
+            }
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        // 4. 抽卡邏輯
+        function drawRandomCard() {
+            if (availableTerms.length === 0) {
+                endGame(true); // 題庫空了
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableTerms.length);
+            const term = availableTerms[randomIndex];
+            availableTerms.splice(randomIndex, 1); // 移除已抽過的
+
+            // 動畫效果：先移除 class 再加回來觸發動畫
+            cardContent.classList.remove('pop-anim');
+            void cardContent.offsetWidth; // 觸發重繪 (Reflow)
+            
+            cardContent.innerText = term;
+            cardContent.className = "card-text pop-anim";
+        }
+
+        // 5. 下一張 (答對或跳過)
+        function nextCard(isCorrect) {
+            if (!isGameRunning) return;
+
+            if (isCorrect) {
+                currentScore++;
+                scoreDisplay.innerText = currentScore;
+                triggerFlash('#00b894'); // 綠光
+            } else {
+                triggerFlash('#fab1a0'); // 橘光
+            }
+
+            drawRandomCard();
+        }
+
+        // 邊框閃爍效果
+        function triggerFlash(color) {
+            cardArea.style.borderColor = color;
+            cardArea.style.backgroundColor = color + "10"; // 極淡的背景色
+            setTimeout(() => {
+                cardArea.style.borderColor = "#6c5ce7";
+                cardArea.style.backgroundColor = "#fff";
+            }, 300);
+        }
+
+        // 6. 遊戲結束
+        function endGame(cleared = false) {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            
+            let msg = cleared ? "🎉 題庫全清！太神了！" : "⏰ 時間到！";
+            
+            // 顯示結算畫面
+            cardContent.innerHTML = `
+                <div style="font-size: 1.5rem; color: #636e72; margin-bottom: 10px;">${msg}</div>
+                <div style="font-size: 4rem; color: #6c5ce7; font-weight: bold;">${currentScore}分</div>
+            `;
+            cardContent.className = "pop-anim";
+            cardArea.style.borderColor = "#dfe6e9";
+
+            // 切換按鈕顯示為「下一組」
+            gameControls.classList.add('hidden');
+            btnStart.innerText = "👥 下一組準備 (重新開始)";
+            btnStart.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
